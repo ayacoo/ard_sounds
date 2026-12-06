@@ -140,7 +140,6 @@ final class ArdSoundsHelperTest extends UnitTestCase
     {
         $reflectionClass = new \ReflectionClass($this->subject);
         $method = $reflectionClass->getMethod($methodName);
-        $method->setAccessible(true);
         return $method->invokeArgs($this->subject, $params);
     }
 

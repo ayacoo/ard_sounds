@@ -207,7 +207,6 @@ final class ArdSoundsRendererTest extends UnitTestCase
     ): mixed {
         $reflectionClass = new \ReflectionClass($subject);
         $method = $reflectionClass->getMethod($methodName);
-        $method->setAccessible(true);
         return $method->invokeArgs($subject, $params);
     }
 }
