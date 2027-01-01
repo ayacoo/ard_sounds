@@ -16,6 +16,11 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class ArdSoundsHelper extends AbstractOEmbedHelper
 {
+    /**
+     * Preview images are only fetched from these domains and their subdomains
+     */
+    private const PREVIEW_IMAGE_DOMAINS = ['ardmediathek.de', 'ardsounds.de'];
+
     protected function getOEmbedData($mediaId)
     {
         return GeneralUtility::makeInstance(ArdSoundsOEmbedService::class)->getOEmbedData($mediaId);
@@ -72,7 +77,7 @@ class ArdSoundsHelper extends AbstractOEmbedHelper
         $mediaId = $this->getOnlineMediaId($file);
         $temporaryFileName = $this->getTempFolderPath() . $file->getExtension() . '_' . md5($mediaId) . '.jpg';
 
-        if ($previewImageUrl !== '') {
+        if ($this->isAllowedPreviewImageUrl($previewImageUrl)) {
             $previewImage = GeneralUtility::getUrl($previewImageUrl);
             if ($previewImage !== false && $previewImage !== '') {
                 file_put_contents($temporaryFileName, $previewImage);
@@ -82,6 +87,28 @@ class ArdSoundsHelper extends AbstractOEmbedHelper
         }
 
         return '';
+    }
+
+    /**
+     * The thumbnail URL is an editable metadata field and GeneralUtility::getUrl() also reads local
+     * files and stream wrappers. As the result is stored in a public folder, only HTTPS URLs of
+     * known ARD domains are accepted.
+     */
+    protected function isAllowedPreviewImageUrl(string $url): bool
+    {
+        $urlParts = parse_url($url);
+        if (!is_array($urlParts) || ($urlParts['scheme'] ?? '') !== 'https' || isset($urlParts['user'])) {
+            return false;
+        }
+
+        $host = strtolower($urlParts['host'] ?? '');
+        foreach (self::PREVIEW_IMAGE_DOMAINS as $domain) {
+            if ($host === $domain || str_ends_with($host, '.' . $domain)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getTempFolderPath(): string
