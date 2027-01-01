@@ -136,6 +136,56 @@ final class ArdSoundsHelperTest extends UnitTestCase
         ];
     }
 
+    #[Test]
+    public function getPreviewImageDoesNotReadLocalFiles(): void
+    {
+        $fileMock = $this->createMock(File::class);
+        $fileMock->method('getProperties')->willReturn(['ardsounds_thumbnail' => __FILE__]);
+        $fileMock->method('getExtension')->willReturn('ardsounds');
+
+        $ardSoundsHelper = $this->getMockBuilder(ArdSoundsHelper::class)
+            ->onlyMethods(['getOnlineMediaId', 'getTempFolderPath'])
+            ->disableOriginalConstructor()
+            ->getMock();
+        $ardSoundsHelper->method('getOnlineMediaId')->willReturn('urn:ard:episode:96fa3cc508a2d92f');
+        $ardSoundsHelper->method('getTempFolderPath')->willReturn(__DIR__ . '/not-existing/');
+
+        self::assertSame('', $ardSoundsHelper->getPreviewImage($fileMock));
+    }
+
+    #[Test]
+    #[DataProvider('isAllowedPreviewImageUrlDataProvider')]
+    public function isAllowedPreviewImageUrlAcceptsOnlyArdHttpsUrls(string $url, bool $expected): void
+    {
+        self::assertSame(
+            $expected,
+            $this->buildReflectionForProtectedFunction('isAllowedPreviewImageUrl', [$url])
+        );
+    }
+
+    public static function isAllowedPreviewImageUrlDataProvider(): array
+    {
+        return [
+            'image service' => [
+                'https://api.ardmediathek.de/image-service/images/urn:ard:image:b09b0a010b3fd4f6?w=1280&ch=7b5a',
+                true,
+            ],
+            'ARD Sounds domain' => ['https://www.ardsounds.de/image.jpg', true],
+            'empty' => ['', false],
+            'absolute path' => ['/etc/passwd', false],
+            'relative path' => ['../config/system/settings.php', false],
+            'file scheme' => ['file:///etc/passwd', false],
+            'file scheme with allowed host' => ['file://api.ardmediathek.de/etc/passwd', false],
+            'php wrapper' => ['php://filter/resource=/etc/passwd', false],
+            'plain http' => ['http://api.ardmediathek.de/image.jpg', false],
+            'internal host' => ['https://169.254.169.254/latest/meta-data/', false],
+            'allowed domain as subdomain' => ['https://ardmediathek.de.example.com/image.jpg', false],
+            'allowed domain as suffix' => ['https://notardmediathek.de/image.jpg', false],
+            'allowed domain as user info' => ['https://api.ardmediathek.de@example.com/image.jpg', false],
+            'foreign host as user info' => ['https://example.com@api.ardmediathek.de/image.jpg', false],
+        ];
+    }
+
     private function buildReflectionForProtectedFunction(string $methodName, array $params)
     {
         $reflectionClass = new \ReflectionClass($this->subject);
