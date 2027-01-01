@@ -26,7 +26,6 @@ return Map::fromEntries([
         new Mutation(
             MutationMode::Extend,
             Directive::FrameSrc,
-            SourceScheme::data,
             new UriValue('www.ardsounds.de'),
         ),
     ),

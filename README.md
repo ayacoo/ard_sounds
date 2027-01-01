@@ -53,7 +53,9 @@ its own parsing of `$html` - for example to adapt to a markup change on ARD Soun
 without having to wait for an extension update.
 
 The array passed to `setEpisode()` is expected to use the same keys as the JSON-LD
-`PodcastEpisode` object, i.e. `name`, `description` and `image`.
+`PodcastEpisode` object, i.e. `name`, `description` and `image`. For security reasons,
+preview images are only fetched via HTTPS from `ardmediathek.de`, `ardsounds.de` and
+their subdomains.
 
 ##### EventListener registration
 
