@@ -1,6 +1,6 @@
 {
 	"name": "ayacoo/ard-sounds",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"type": "typo3-cms-extension",
 	"description": "Provides an ARD Sounds online media helper",
 	"homepage": "https://www.ayacoo.de",
