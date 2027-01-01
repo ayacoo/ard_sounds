@@ -200,6 +200,33 @@ final class ArdSoundsRendererTest extends UnitTestCase
         self::assertSame($expected, $result);
     }
 
+    #[Test]
+    public function renderEncodesMediaIdInIframeMarkup(): void
+    {
+        $expected = '<iframe src="https://www.ardsounds.de/embed/episode/'
+            . '&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;/" '
+            . 'width="640px" height="185px" frameBorder="0" scrolling="no"></iframe>';
+
+        $fileResourceMock = $this->createMock(File::class);
+
+        $eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
+        $eventDispatcherMock->method('dispatch')->willReturnArgument(0);
+
+        $configurationManagerMock = $this->getMockBuilder(ConfigurationManager::class)
+            ->onlyMethods(['getConfiguration'])
+            ->disableOriginalConstructor()
+            ->getMock();
+        $configurationManagerMock->method('getConfiguration')->willReturn([]);
+
+        $ardSoundsRendererMock = $this->getMockBuilder(ArdSoundsRenderer::class)
+            ->setConstructorArgs([$eventDispatcherMock, $configurationManagerMock])
+            ->onlyMethods(['getMediaIdFromFile'])
+            ->getMock();
+        $ardSoundsRendererMock->method('getMediaIdFromFile')->willReturn('"><script>alert(1)</script>');
+
+        self::assertSame($expected, $ardSoundsRendererMock->render($fileResourceMock, 640, 185));
+    }
+
     protected function buildReflectionForProtectedFunction(
         string $methodName,
         array $params,
