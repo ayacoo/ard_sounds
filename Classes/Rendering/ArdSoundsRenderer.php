@@ -86,7 +86,9 @@ class ArdSoundsRenderer implements FileRendererInterface
 
     protected function renderIframe(string $mediaId): string
     {
-        return '<iframe src="https://www.ardsounds.de/embed/episode/' . $mediaId
+        // The media ID is the raw content of an uploadable *.ardsounds file, so it must not be trusted
+        return '<iframe src="https://www.ardsounds.de/embed/episode/'
+            . htmlspecialchars($mediaId, ENT_QUOTES | ENT_HTML5)
             . '/" width="640px" height="185px" frameBorder="0" scrolling="no"></iframe>';
     }
 
